@@ -3,9 +3,6 @@
 /data/processed
 /data/raw
 
-# Provisional para workshop 
-R/sessions/*.txt
-
 # History files
 .Rhistory
 .Rapp.history
@@ -48,7 +45,15 @@ vignettes/*.pdf
 .Renviron
 
 # Manuscript and related documentation
-# docs/
+docs/
+
+# Results (csv tables)
+results/output_tables/*.csv
+results/output_tables/*.rds
+
+# Old scripts 
+R/Articulo_Placenta_18feb.qmd
+R/scripts/figure1_old.R
 
 # translation temp files
 po/*~

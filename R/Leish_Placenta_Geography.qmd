@@ -1,0 +1,194 @@
+---
+title: "Placental leishmaniasis and perinatal outcomes"
+subtitle: "Geographic analysis and Figure 1"
+author:
+  - name: Javier Mancilla-Galindo
+    affiliation: Institute for Risk Assessment Sciences, Utrecht University, Utrecht, The Netherlands
+    orcid: 0000-0002-0718-467X
+    email: j.mancillagalindo@uu.nl
+  - name: Liliana Fernandez-Urrutia
+    affiliation: Erasmus MC Graduate School, Erasmus Medical Center, Rotterdam, the Netherlands
+    orcid: 0009-0001-9252-2636
+date: today
+execute:
+  echo: false
+  warning: false
+  message: false
+toc: true
+toc-depth: 3
+format:
+  html:
+    embed-resources: true
+  pdf:
+    documentclass: scrartcl
+    toc: true
+  docx:
+    reference-doc: ../docs/manuscript/template.docx
+editor: source
+---
+
+```{r}
+#| label: load-packages-and-data
+#| include: false
+
+# load_data.R loads all packages, defines directory paths, and reads both
+# datasets. It must be sourced first; all subsequent scripts depend on it.
+source(here::here("R", "scripts", "load_data.R"))
+```
+
+{{< pagebreak >}}
+
+# Geocoding
+
+INEGI geostatistical keys (CVE_ENT, CVE_MUN, CVE_LOC) are assigned to
+locality names recorded in `data_leishmania` using the INEGI 2020 census
+catalogue for Tabasco. The geocoding procedure applies a three-layer
+matching strategy: (1) a curated manual dictionary of locality variants for
+Cunduacán, (2) exact string matching against the INEGI catalogue, and (3)
+fuzzy matching via the Jaro–Winkler distance. The script also appends
+geographic coordinates (longitude, latitude) from the INEGI catalogue.
+
+```{r}
+#| label: geocodify
+#| include: false
+
+# Assigns geo_* columns (CVE_ENT, CVE_MUN, CVE_LOC, CVEGEO,
+# NOM_LOC_INEGI, nivel_match, notas) to data_leishmania.
+# data_nacimientos steps are intentionally excluded from this analysis.
+source(here::here("R", "scripts", "geocodificar_leishmania.R"))
+```
+
+```{r}
+#| label: geo-setup
+#| include: false 
+
+# Loads:
+#   - parsear_coord(): DMS → decimal converter
+#   - loc_cunduacan: INEGI locality catalogue for Cunduacán with coordinates
+#   - shp_municipios, shp_cunduacan, shp_vecinos: municipal boundaries (SHP)
+#   - leish_cund: data_leishmania filtered to Cunduacán
+#   - bbox, margen_lon, margen_lat: Cunduacán bounding box
+#   - Regional PCR summary objects (pcr_geo, sf_reg_neg, sf_reg_pos, etiq_reg)
+#     and associated statistics (total_pos_reg, total_muest_reg, etc.)
+source(here::here("R", "scripts", "geo_setup.R"))
+```
+
+```{r}
+#| label: geocode-quality
+#| include: false 
+
+data_leishmania %>%
+  dplyr::count(geo_nivel_match, name = "records") %>%
+  dplyr::mutate(pct = round(records / sum(records) * 100, 1)) %>%
+  gt::gt() %>%
+  gt::tab_header(
+    title = "Geocoding match quality — data_leishmania"
+  ) %>%
+  gt::cols_label(
+    geo_nivel_match = "Match type",
+    records         = "N",
+    pct             = "%"
+  ) %>%
+  gt::tab_options(table.font.size = 11)
+```
+
+## Regional PCR summary
+
+```{r}
+#| label: regional-pcr-summary
+
+pcr_geo %>%
+  dplyr::group_by(geo_cve_mun, NOM_MUN) %>%
+  dplyr::summarise(
+    localities  = dplyr::n(),
+    samples     = sum(n_muestras),
+    pcr_pos     = sum(n_pcr_pos),
+    .groups     = "drop"
+  ) %>%
+  gt::gt() %>%
+  gt::tab_header(
+    title    = "PCR results by municipality",
+    subtitle = "Placental leishmaniasis study, Tabasco, Mexico (2017–2019)"
+  ) %>%
+  gt::cols_label(
+    geo_cve_mun = "CVE_MUN",
+    NOM_MUN     = "Municipality",
+    localities  = "Localities",
+    samples     = "Samples",
+    pcr_pos     = "PCR+"
+  ) %>%
+  gt::tab_options(table.font.size = 11)
+```
+
+{{< pagebreak >}}
+
+# Figure 1 — Regional distribution of placental leishmaniasis cases and land use
+
+Figure 1 is a composite figure consisting of:
+
+- **Panel A**: Location map of Mexico, with Tabasco state and Cunduacán
+  municipality highlighted.
+- **Panel B**: Regional view of Cunduacán and neighbouring municipalities
+  showing land use and vegetation (INEGI Serie VII, 1:250,000), water bodies
+  (INEGI Continuo Nacional Topográfico Serie III, 1:50,000), and sampled
+  localities by *Leishmania* PCR result. Circle size is proportional to the
+  number of women aged 15–49 years in each locality (INEGI 2020 Census).
+
+The script below loads and processes the land use and water body shapefiles,
+prepares the map layers, and assembles the composite figure. The output is
+saved to `results/output_figures/Figure_1.png` and
+`docs/manuscript/images/Figure_1.png`.
+
+```{r}
+#| label: create figure-1
+#| include: false 
+
+source(here::here("R", "scripts", "figure1.R"))
+```
+
+```{r}
+#| label: figure-1
+#| fig-cap: "**Figure 1. Regional distribution of placental leishmaniasis (PCR-positive) cases and land use in Cunduacán and neighbouring municipalities (Tabasco, Mexico, 2017–2019).** Panel A: Geographical location of the localities sampled. Panel B: land use and vegetation layer (INEGI Serie VII, 1:250,000). Each circle represents a sampled locality; red circles indicate localities with at least one PCR-positive case and cyan circles indicate localities where all samples were PCR-negative. Circle size is proportional to the number of women aged 15–49 years per locality (INEGI Census 2020)."
+#| fig-width: 14
+#| fig-height: 7
+#| dpi: 300
+#| out-width: "100%"
+
+fig1_composite
+```
+
+{{< pagebreak >}}
+
+```{r}
+#| label: session-info
+#| include: false
+
+session        <- sessionInfo()
+session$BLAS   <- NULL
+session$LAPACK <- NULL
+session$loadedOnly <- NULL
+
+writeLines(
+  capture.output(print(session, locale = FALSE)),
+  file.path(sessionfolder, paste0(lubridate::today(), "_session_geography.txt"))
+)
+```
+
+## R package citations
+
+```{r}
+#| label: package-citations
+#| output: asis
+
+report::cite_packages(session)
+```
+
+> For full details of the operating system, R version, and package versions,
+> refer to the session report in `R/sessions/`.
+
+```{r}
+#| label: cleanup
+#| include: false
+
+pacman::p_unload(negate = TRUE)
+```

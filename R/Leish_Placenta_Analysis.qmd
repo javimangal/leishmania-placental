@@ -1,0 +1,268 @@
+---
+title: "Placental leishmaniasis and perinatal outcomes"
+subtitle: "Main statistical analysis"
+author:
+  - name: Liliana Fernandez-Urrutia
+    affiliation: Erasmus MC Graduate School, Erasmus Medical Center, Rotterdam, the Netherlands
+    orcid: 0009-0001-9252-2636
+  - name: Javier Mancilla-Galindo
+    affiliation: Institute for Risk Assessment Sciences, Utrecht University, Utrecht, The Netherlands
+    orcid: 0000-0002-0718-467X
+    email: j.mancillagalindo@uu.nl
+date: today
+execute:
+  echo: false
+  warning: false
+  message: false
+toc: false
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    embed-resources: true
+  pdf:
+    documentclass: scrartcl
+    toc: true
+  docx:
+    reference-doc: ../docs/manuscript/template.docx
+editor: source
+---
+
+```{r}
+#| label: load-data
+#| include: false
+
+# load_data.R loads all packages, defines directory paths, and reads both
+# datasets. It must be sourced first; all subsequent scripts depend on it.
+source(here::here("R", "scripts", "load_data.R"))
+```
+
+{{< pagebreak >}}
+
+# Study population
+
+```{r}
+#| label: population-summary
+#| include: false
+
+n_total  <- nrow(data_leishmania)
+n_pos    <- sum(data_leishmania$pcr_bin == 1L, na.rm = TRUE)
+n_neg    <- sum(data_leishmania$pcr_bin == 0L, na.rm = TRUE)
+pct_pos  <- round(n_pos / n_total * 100, 1)
+n_buccal <- sum(!is.na(data_leishmania$buccal_pos))
+```
+
+A total of `r n_total` women with singleton term deliveries were enrolled across
+Cunduacán and neighbouring municipalities (Tabasco, Mexico, 2017–2019).
+Placental PCR was positive in `r n_pos` (`r pct_pos`%) participants and
+negative in `r n_neg`.
+Buccal swabs from the newborn were available for `r n_buccal` infants.
+
+::: landscape
+
+{{< pagebreak >}}
+
+# Table 1. Maternal and infant characteristics by *Leishmania* PCR group
+
+```{r}
+#| label: table1
+#| results: asis
+
+source(here("R", "scripts", "table1.R"))
+table1_gt
+```
+
+{{< pagebreak >}}
+
+# Table 2. Perinatal outcomes by *Leishmania* PCR group
+
+```{r}
+#| label: table2
+#| results: asis
+
+source(here("R", "scripts", "table2.R"))
+table2_gt
+```
+
+:::
+
+# Regression analyses
+
+## Association between PCR status and adverse perinatal outcomes
+
+```{r}
+#| label: prevalence-ratios
+#| include: false
+
+# Modified Poisson regression (prevalence ratio with robust SE)
+# Recommended for binary outcomes in cross-sectional studies
+# (Zou 2004 Am J Epidemiol; Yorlets et al. 2018).
+
+fit_adv <- glm(
+  adverse_perinatal_outcome ~ pcr_bin,
+  data   = data_leishmania,
+  family = poisson(link = "log")
+)
+
+v_adv  <- vcovHC(fit_adv, type = "HC0")
+se_adv <- sqrt(diag(v_adv))
+
+pr_adv    <- exp(coef(fit_adv)["pcr_bin"])
+ci_adv    <- exp(coef(fit_adv)["pcr_bin"] + c(-1, 1) * qnorm(0.975) * se_adv["pcr_bin"])
+p_adv_rob <- coeftest(fit_adv, vcov = v_adv)["pcr_bin", "Pr(>|z|)"]
+
+fit_sga <- glm(
+  sga ~ pcr_bin,
+  data   = data_leishmania,
+  family = poisson(link = "log")
+)
+
+v_sga  <- vcovHC(fit_sga, type = "HC0")
+se_sga <- sqrt(diag(v_sga))
+
+pr_sga    <- exp(coef(fit_sga)["pcr_bin"])
+ci_sga    <- exp(coef(fit_sga)["pcr_bin"] + c(-1, 1) * qnorm(0.975) * se_sga["pcr_bin"])
+p_sga_rob <- coeftest(fit_sga, vcov = v_sga)["pcr_bin", "Pr(>|z|)"]
+
+# Bootstrapped BCa confidence intervals (10,000 resamples, seed 2025)
+set.seed(2025)
+
+boot_adv <- boot(
+  data      = data_leishmania,
+  statistic = function(data, idx) {
+    d   <- data[idx, ]
+    fit <- glm(adverse_perinatal_outcome ~ pcr_bin,
+               data = d, family = poisson(link = "log"))
+    unname(exp(coef(fit)["pcr_bin"]))
+  },
+  R = 10000
+)
+
+boot_sga <- boot(
+  data      = data_leishmania,
+  statistic = function(data, idx) {
+    d   <- data[idx, ]
+    fit <- glm(sga ~ pcr_bin, data = d, family = poisson(link = "log"))
+    unname(exp(coef(fit)["pcr_bin"]))
+  },
+  R = 10000
+)
+
+bci_adv <- boot.ci(boot_adv, type = c("perc", "bca"))
+bci_sga <- boot.ci(boot_sga, type = c("perc", "bca"))
+
+fmt_p_val <- function(p) {
+  if (p < 0.001) "<0.001" else sprintf("%.3f", p)
+}
+```
+
+The prevalence ratio (PR) of **any adverse perinatal outcome** associated with
+placental PCR positivity was PR = `r round(pr_adv, 2)`
+(95% CI: `r round(ci_adv[1], 2)`–`r round(ci_adv[2], 2)`;
+bootstrap BCa 95% CI: `r round(bci_adv$bca[4], 2)`–`r round(bci_adv$bca[5], 2)`;
+p = `r fmt_p_val(p_adv_rob)`).
+
+The PR for **small-for-gestational age** was PR = `r round(pr_sga, 2)`
+(95% CI: `r round(ci_sga[1], 2)`–`r round(ci_sga[2], 2)`;
+bootstrap BCa 95% CI: `r round(bci_sga$bca[4], 2)`–`r round(bci_sga$bca[5], 2)`;
+p = `r fmt_p_val(p_sga_rob)`).
+
+```{r}
+#| label: pr-summary-table
+#| tbl-cap: "Prevalence ratios (modified Poisson regression with robust standard errors) for perinatal outcomes associated with positive placental *Leishmania* PCR."
+
+tibble(
+  Outcome = c(
+    "Any adverse perinatal outcome",
+    "Small-for-gestational age"
+  ),
+  PR = c(round(pr_adv, 2), round(pr_sga, 2)),
+  `95% CI (robust SE)` = c(
+    glue("{round(ci_adv[1], 2)}\u2013{round(ci_adv[2], 2)}"),
+    glue("{round(ci_sga[1], 2)}\u2013{round(ci_sga[2], 2)}")
+  ),
+  `95% BCa CI` = c(
+    glue("{round(bci_adv$bca[4], 2)}\u2013{round(bci_adv$bca[5], 2)}"),
+    glue("{round(bci_sga$bca[4], 2)}\u2013{round(bci_sga$bca[5], 2)}")
+  ),
+  `p-value` = c(fmt_p_val(p_adv_rob), fmt_p_val(p_sga_rob))
+) |>
+  gt() |>
+  tab_footnote(
+    footnote = "BCa = bias-corrected and accelerated. 10,000 bootstrap resamples (seed 2025)."
+  ) |>
+  tab_options(
+    table.font.size           = 11,
+    column_labels.font.weight = "bold"
+  )
+```
+
+Bootstrap 95% confidence intervals are unstable due to low sample size, and more specifically, the low number of events. I will thus report the estimates derived from modified Poisson models with robust standard errors. 
+
+{{< pagebreak >}}
+
+## Birthweight percentile (fractional logit regression)
+
+```{r}
+#| label: figure6
+#| fig-cap: "**Figure 6. Birthweight percentile by placental PCR status.** Points show individual observations; shaded areas correspond to the density distribution. White diamonds and bars show fractional logit predicted means with 95% confidence intervals."
+#| fig-width: 7
+#| fig-height: 5.5
+#| dpi: 300
+
+source(here("R", "scripts", "figure6.R"))
+fig6
+```
+
+Placental PCR positivity was associated with a non-significant reduction in
+birthweight percentile (Figure 6). Model-predicted mean birthweight percentiles
+were `r round(frac_results$pred$fit[1], 1)`%
+(95% CI `r round(frac_results$pred$lo[1], 1)`–`r round(frac_results$pred$hi[1], 1)`)
+in the PCR-negative group and
+`r round(frac_results$pred$fit[2], 1)`%
+(95% CI `r round(frac_results$pred$lo[2], 1)`–`r round(frac_results$pred$hi[2], 1)`)
+in the PCR-positive group, corresponding to an absolute difference of
+`r round(diff_fit, 1)` percentile points
+(95% CI `r round(diff_lo, 1)`–`r round(diff_hi, 1)`).
+The fractional logit model estimated lower odds of a higher birthweight percentile
+in PCR-positive women compared to PCR-negative women
+(OR `r frac_results$or`, 95% CI `r frac_results$lo`–`r frac_results$hi`;
+p = `r frac_results$p`), though this did not reach statistical significance.
+
+
+
+{{< pagebreak >}}
+
+```{r}
+#| label: session-info
+#| include: false
+
+session        <- sessionInfo()
+session$BLAS   <- NULL
+session$LAPACK <- NULL
+session$loadedOnly <- NULL
+
+writeLines(
+  capture.output(print(session, locale = FALSE)),
+  file.path(sessionfolder, paste0(lubridate::today(), "_session_main_analysis.txt"))
+)
+```
+
+## R package citations
+
+```{r}
+#| label: package-citations
+#| output: asis
+
+report::cite_packages(session)
+```
+
+> For full details of the operating system, R version, and package versions,
+> refer to the session report in `R/sessions/`.
+
+```{r}
+#| label: cleanup
+#| include: false
+
+pacman::p_unload(negate = TRUE)
+```
