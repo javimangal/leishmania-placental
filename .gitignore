@@ -45,7 +45,7 @@ vignettes/*.pdf
 .Renviron
 
 # Manuscript and related documentation
-docs/
+docs/manuscript
 
 # Results (csv tables)
 results/output_tables/*.csv
