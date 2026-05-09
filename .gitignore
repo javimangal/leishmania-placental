@@ -54,9 +54,12 @@ results/output_tables/*.rds
 # Old scripts 
 R/Articulo_Placenta_18feb.qmd
 R/scripts/figure1_old.R
+R/scripts/table1_old.R
+R/scripts/table2_old.R
 
 # translation temp files
 po/*~
 
 # RStudio Connect folder
 rsconnect/
+.positai

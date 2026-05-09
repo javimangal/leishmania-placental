@@ -15,7 +15,13 @@
 ##                                          on normality assumptions)
 ##            ^b^ Fisher's exact test      (all binary/categorical outcomes)
 ##          Raw p-values are supplemented by Benjamini-Hochberg (BH) adjusted
-##          q-values computed across all hypothesis tests in the table.
+##          p-values (column "adj. p-value") computed across the perinatal-
+##          outcome hypothesis tests in this table to control the false
+##          discovery rate (FDR).
+##          Note: the previous "Any adverse perinatal outcome (MC + SB + SGA)"
+##          row has been removed from this descriptive table; that composite
+##          outcome is reported instead in the regression analysis section
+##          (modified Poisson PR with robust SE) of Leish_Placenta_Analysis.qmd.
 ##          Exports HTML (for manuscript .qmd), CSV, and RDS to output_tables/.
 ##
 ## Note: Sourced into Leish_Placenta_Analysis.qmd after load_data.R.
@@ -42,9 +48,9 @@ fmt_p <- function(p, label = "") {
   if (nchar(label) > 0) paste0(p_str, label) else p_str
 }
 
-fmt_q <- function(q) {
-  if (is.na(q)) return("")
-  if (q < 0.001) "<0.001" else sprintf("%.2f", q)
+fmt_padj <- function(padj) {
+  if (is.na(padj)) return("")
+  if (padj < 0.001) "<0.001" else sprintf("%.2f", padj)
 }
 
 # ── Superscript unicode constants ──────────────────────────────────────────────
@@ -71,12 +77,12 @@ p_hl    <- wilcox.test(crown_heel_length  ~ pcr_bin, data = all,        exact = 
 p_wtp   <- wilcox.test(weight_percentile  ~ pcr_bin, data = all,        exact = FALSE)$p.value # ^a^
 p_apgar <- wilcox.test(apgar_5_min        ~ pcr_bin, data = apgar_data, exact = FALSE)$p.value # ^a^
 p_sga   <- fisher.test(table(all$pcr_bin, all$sga))$p.value                                   # ^b^
-p_adv   <- fisher.test(table(all$pcr_bin, all$adverse_perinatal_outcome))$p.value              # ^b^
 
 # Apgar < 7: all zeros in both groups -> test not applicable
 p_apgar_low <- NA_real_
 
 # ── Benjamini-Hochberg adjustment ─────────────────────────────────────────────
+# Family: all perinatal-outcome hypothesis tests reported in this table.
 
 bh_raw <- c(
   gest_age    = p_ga,
@@ -84,8 +90,7 @@ bh_raw <- c(
   crown_heel  = p_hl,
   weight_pct  = p_wtp,
   apgar       = p_apgar,
-  sga         = p_sga,
-  adverse     = p_adv
+  sga         = p_sga
 )
 
 bh_adj <- p.adjust(bh_raw, method = "BH")
@@ -129,13 +134,6 @@ table2_df <- tribble(
     fmt_n_pct(pos$sga),
     p_sga, SUP_B, "sga",
 
-  "Birthweight classification",
-    "  Any adverse perinatal outcome (MC + SB + SGA)\u2020, n (%)",
-    fmt_n_pct(all$adverse_perinatal_outcome),
-    fmt_n_pct(neg$adverse_perinatal_outcome),
-    fmt_n_pct(pos$adverse_perinatal_outcome),
-    p_adv, SUP_B, "adverse",
-
   # Apgar score
   "Apgar score", "5-min. Apgar score, median (IQR)",
     fmt_median_iqr(all$apgar_5_min),
@@ -151,29 +149,29 @@ table2_df <- tribble(
 
 ) |>
   left_join(
-    tibble(p_adj_key = names(bh_adj), q_val = bh_adj),
+    tibble(p_adj_key = names(bh_adj), p_adj_val = bh_adj),
     by = "p_adj_key"
   ) |>
   mutate(
-    p_fmt  = map2_chr(p_raw, sup,  fmt_p),
-    q_fmt  = map_chr(q_val,       fmt_q),
-    p_bold = !is.na(p_raw) & p_raw < 0.05,
-    q_bold = !is.na(q_val) & q_val < 0.05
+    p_fmt      = map2_chr(p_raw, sup, fmt_p),
+    p_adj_fmt  = map_chr(p_adj_val,   fmt_padj),
+    p_bold     = !is.na(p_raw)     & p_raw     < 0.05,
+    p_adj_bold = !is.na(p_adj_val) & p_adj_val < 0.05
   )
 
 # ── Build gt table ────────────────────────────────────────────────────────────
 
 table2_gt <- table2_df |>
-  select(section, label, total, neg_col, pos_col, p_fmt, q_fmt, p_bold, q_bold) |>
+  select(section, label, total, neg_col, pos_col, p_fmt, p_adj_fmt, p_bold, p_adj_bold) |>
   gt(groupname_col = "section") |>
-  cols_hide(c("p_bold", "q_bold")) |>
+  cols_hide(c("p_bold", "p_adj_bold")) |>
   cols_label(
-    label   = "Variable",
-    total   = md(paste0("**Total**<br>(n\u00a0=\u00a0", n_total, ")")),
-    neg_col = md(paste0("**PCR negative**<br>(n\u00a0=\u00a0", n_neg, ")")),
-    pos_col = md(paste0("**PCR positive**<br>(n\u00a0=\u00a0", n_pos, ")")),
-    p_fmt   = md("***p*-value**"),
-    q_fmt   = md("***q*-value**")
+    label     = "Variable",
+    total     = md(paste0("**Total**<br>(n\u00a0=\u00a0", n_total, ")")),
+    neg_col   = md(paste0("**PCR negative**<br>(n\u00a0=\u00a0", n_neg, ")")),
+    pos_col   = md(paste0("**PCR positive**<br>(n\u00a0=\u00a0", n_pos, ")")),
+    p_fmt     = md("***p*-value**"),
+    p_adj_fmt = md("**adj. *p*-value**")
   ) |>
   tab_style(
     style     = cell_text(weight = "bold"),
@@ -185,7 +183,7 @@ table2_gt <- table2_df |>
   ) |>
   tab_style(
     style     = cell_text(color = "darkred", weight = "bold"),
-    locations = cells_body(columns = q_fmt, rows = q_bold)
+    locations = cells_body(columns = p_adj_fmt, rows = p_adj_bold)
   ) |>
   tab_style(
     style     = cell_text(indent = px(16)),
@@ -203,21 +201,14 @@ table2_gt <- table2_df |>
     locations = cells_column_labels(columns = p_fmt)
   ) |>
   tab_footnote(
-    footnote  = "\u2020 MC = miscarriage; SB = stillbirth; SGA = small-for-gestational age.",
-    locations = cells_body(
-      columns = label,
-      rows    = grepl("Any adverse", label)
-    )
-  ) |>
-  tab_footnote(
     footnote  = paste0(
-      "Benjamini-Hochberg (BH) adjusted p-values (q-values). ",
-      "The BH procedure controls the expected false discovery rate (FDR) ",
-      "across all hypothesis tests in this table. ",
-      "q < 0.05 indicates the expected proportion of false discoveries ",
+      "Adj. p-value: p-value adjusted using the Benjamini-Hochberg (BH) ",
+      "procedure to control the false discovery rate (FDR) across the ",
+      "perinatal-outcome hypothesis tests in this table. An adj. p-value ",
+      "< 0.05 indicates that the expected proportion of false discoveries ",
       "among all rejected hypotheses does not exceed 5%."
     ),
-    locations = cells_column_labels(columns = q_fmt)
+    locations = cells_column_labels(columns = p_adj_fmt)
   ) |>
   tab_source_note(
     source_note = "--- test not applicable (no events observed in either group)."
@@ -233,7 +224,7 @@ table2_gt <- table2_df |>
 gtsave(table2_gt, filename = file.path(tabfolder, "Table2.html"))
 
 table2_df |>
-  select(section, label, total, neg_col, pos_col, p_fmt, q_fmt) |>
+  select(section, label, total, neg_col, pos_col, p_fmt, p_adj_fmt) |>
   write_csv(file.path(tabfolder, "Table2.csv"))
 
 saveRDS(table2_gt, file.path(tabfolder, "Table2.rds"))

@@ -183,12 +183,14 @@ cat("\n── Loading Land Use & Vegetation (INEGI Serie VII) ──────
 
 usv_path <- file.path(inputfolder, "usv250s7gw.shp")
 if (!file.exists(usv_path)) {
-  usv_cands <- list.files(inputfolder, pattern = "usv.*\\.shp$",
+  usv_cands <- list.files(c(inputfolder, tempfolder),
+                          pattern = "usv.*\\.shp$",
                           recursive = TRUE, full.names = TRUE)
   if (length(usv_cands) > 0) {
     usv_path <- usv_cands[1]
+    cat(sprintf("  usv250s7gw.shp found at: %s\n", usv_path))
   } else {
-    stop("Land Use & Vegetation SHP not found in inputfolder.")
+    stop("Land Use & Vegetation SHP not found in inputfolder or tempfolder.")
   }
 }
 
@@ -298,9 +300,13 @@ cat("\n── Loading water bodies (INEGI Serie III, 1:50,000) ─────�
 
 agua_path <- file.path(inputfolder, "catp50s3gw.shp")
 if (!file.exists(agua_path)) {
-  agua_cands <- list.files(inputfolder, pattern = "catp50.*\\.shp$",
+  agua_cands <- list.files(c(inputfolder, tempfolder),
+                           pattern = "catp50.*\\.shp$",
                            recursive = TRUE, full.names = TRUE)
-  if (length(agua_cands) > 0) agua_path <- agua_cands[1]
+  if (length(agua_cands) > 0) {
+    agua_path <- agua_cands[1]
+    cat(sprintf("  catp50s3gw.shp found at: %s\n", agua_path))
+  }
 }
 
 tiene_agua              <- file.exists(agua_path)
@@ -388,14 +394,15 @@ find_col <- function(df, candidates) {
 # Flexible file detection: the national download may live in a sub-folder
 rnc_path <- file.path(inputfolder, "red_vial.shp")
 if (!file.exists(rnc_path)) {
-  rnc_cands <- list.files(inputfolder, pattern = "red_vial\\.shp$",
+  rnc_cands <- list.files(c(inputfolder, tempfolder),
+                          pattern = "red_vial\\.shp$",
                           recursive = TRUE, full.names = TRUE,
                           ignore.case = TRUE)
   if (length(rnc_cands) > 0) {
     rnc_path <- rnc_cands[1]
     cat(sprintf("  red_vial.shp found at: %s\n", rnc_path))
   } else {
-    warning("red_vial.shp not found in inputfolder or sub-directories. ",
+    warning("red_vial.shp not found in inputfolder or tempfolder. ",
             "Road layer will be omitted from Panel B.")
     rnc_path <- NULL
   }
@@ -557,6 +564,22 @@ capas_roads_reg <- list(
 
 cat("── Building Panel B ────────────────────────────────────────────\n")
 
+# ── Choose label style for Panel B ─────────────────────────────────────────
+# Edit `label_choice` to switch label content. Valid values:
+#   "full"      → locality name + fraction, e.g. "El Carmen\n(2/15)"
+#   "fraction"  → fraction only,            e.g. "2/15"          (privacy)
+#   "locality"  → locality name only,       e.g. "El Carmen"
+label_choice <- "locality"
+
+label_col <- switch(
+  label_choice,
+  full     = "label_full",
+  fraction = "label_fraction",
+  locality = "label_locality",
+  stop("Invalid label_choice: '", label_choice,
+       "'. Use 'full', 'fraction', or 'locality'.")
+)
+
 tema_b <- ggplot2::theme_minimal(base_size = 10) +
   ggplot2::theme(
     plot.background  = ggplot2::element_rect(fill = "white", color = NA),
@@ -573,12 +596,11 @@ tema_b <- ggplot2::theme_minimal(base_size = 10) +
   )
 
 escala_size_b <- ggplot2::scale_size_area(
-  trans    = "log10",
-  limits   = c(1, 2000),
-  max_size = 5,
-  breaks   = c(10, 100, 1000),
+  limits   = c(0, 1700),
+  max_size = 8,
+  breaks   = c(100, 500, 1000, 1500),
   labels   = scales::label_comma(),
-  name     = "Women aged 15–49",
+  name     = "Women aged 15\u201349",
   guide    = ggplot2::guide_legend(order = 3)
 )
 
@@ -637,19 +659,21 @@ p_b <- ggplot2::ggplot() +
     if (nrow(etiq_todos) > 0)
       ggrepel::geom_text_repel(
         data = etiq_todos,
-        ggplot2::aes(x = x, y = y, label = label, color = status),
-        size = 2.2, fontface = "bold",
+        ggplot2::aes(x = x, y = y,
+                     label = .data[[label_col]],
+                     color = status),
+        size = 2.5, fontface = "bold",
         segment.color      = "grey40",
         segment.size       = 0.3,
         segment.curvature  = -0.1,
-        box.padding        = 0.8,
-        point.padding      = 1.2,
-        force              = 4,
+        box.padding        = 0.5,
+        point.padding      = 1.0,
+        force              = 3,
         force_pull         = 0.3,
         max.overlaps       = Inf,
         min.segment.length = 0.1,
         lineheight         = 0.9,
-        bg.color = "white", bg.r = 0.15,
+        bg.color = "white", bg.r = 0.12,
         seed = 42
       )
   } +

@@ -1,5 +1,5 @@
 #### About this script ####
-## Title: Figure 6 – Birthweight percentile by placental PCR status
+## Title: Figure 5 – Birthweight percentile by placental PCR status
 ##
 ## Author: Liliana Fernandez-Urrutia, Javier Mancilla-Galindo
 ## ORCiD (LFU): https://orcid.org/0009-0001-9252-2636
@@ -7,7 +7,7 @@
 ##
 ## Purpose: Fits a fractional logit regression model (quasibinomial family,
 ##          logit link) for birthweight percentile as a function of placental
-##          PCR status, and produces Figure 6: individual observations with a
+##          PCR status, and produces Figure 5: individual observations with a
 ##          density violin overlay, and model-predicted means with 95%
 ##          confidence intervals displayed as white diamonds.
 ##          The figure is saved to results/output_figures/ and a copy is
@@ -105,7 +105,7 @@ palette_okabe <- c(
 
 # ── Figure ────────────────────────────────────────────────────────────────────
 
-fig6 <- ggplot(
+fig5 <- ggplot(
   plot_data,
   aes(x = pcr_lab, y = weight_percentile, fill = pcr_grp, colour = pcr_grp)
 ) +
@@ -144,11 +144,11 @@ fig6 <- ggplot(
 
 # ── Save ──────────────────────────────────────────────────────────────────────
 
-fig6_file <- "Figure_6.png"
+fig5_file <- "Figure_5.png"
 
 ggsave(
-  filename = fig6_file,
-  plot     = fig6,
+  filename = fig5_file,
+  plot     = fig5,
   path     = figfolder,
   width    = 7,
   height   = 5.5,
@@ -157,12 +157,12 @@ ggsave(
 )
 
 file.copy(
-  from      = file.path(figfolder, fig6_file),
-  to        = file.path(imgfolder, fig6_file),
+  from      = file.path(figfolder, fig5_file),
+  to        = file.path(imgfolder, fig5_file),
   overwrite = TRUE
 )
 
-message("Figure 6 saved to ", figfolder, " and ", imgfolder)
+message("Figure 5 saved to ", figfolder, " and ", imgfolder)
 
 saveRDS(
   list(frac_results = frac_results,
@@ -172,8 +172,8 @@ saveRDS(
 
 # ── Submission-ready TIFF (PLOS NTD: LZW compression, double-column width) ──
 ggsave(
-  filename    = file.path(imgfolder, "Figure_6.tif"),   # PLOS naming convention
-  plot        = fig6,
+  filename    = file.path(imgfolder, "Figure_5.tif"),   # PLOS naming convention
+  plot        = fig5,
   device      = grDevices::tiff,
   width       = 7,       # keep your designed width (≤ 7.5" double-column max)
   height      = 5.5,
@@ -184,14 +184,14 @@ ggsave(
 
 # ── EPS (recommended by PLOS for R/RStudio outputs) ──
 ggsave(
-  filename = file.path(imgfolder, "Figure_6.eps"),
-  plot     = fig6,
+  filename = file.path(imgfolder, "Figure_5.eps"),
+  plot     = fig5,
   device   = grDevices::cairo_ps,
   width    = 7,
   height   = 5.5,
   bg       = "white"
 )
 
-message("Figure 6 also saved as TIFF and EPS to ", imgfolder)
+message("Figure 5 also saved as TIFF and EPS to ", imgfolder)
 
 #### END OF SCRIPT ####

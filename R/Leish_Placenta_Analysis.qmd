@@ -204,14 +204,14 @@ Bootstrap 95% confidence intervals are unstable due to low sample size, and more
 ## Birthweight percentile (fractional logit regression)
 
 ```{r}
-#| label: figure6
-#| fig-cap: "**Figure 6. Birthweight percentile by placental PCR status.** Points show individual observations; shaded areas correspond to the density distribution. White diamonds and bars show fractional logit predicted means with 95% confidence intervals."
+#| label: figure5
+#| fig-cap: "**Figure 5. Birthweight percentile by placental PCR status.** Points show individual observations; shaded areas correspond to the density distribution. White diamonds and bars show fractional logit predicted means with 95% confidence intervals."
 #| fig-width: 7
 #| fig-height: 5.5
 #| dpi: 300
 
-source(here("R", "scripts", "figure6.R"))
-fig6
+source(here("R", "scripts", "figure5.R"))
+fig5
 ```
 
 Placental PCR positivity was associated with a non-significant reduction in

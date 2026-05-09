@@ -207,25 +207,38 @@ total_muest_reg <- sum(pcr_geo$n_muestras)
 n_loc_pos_reg   <- nrow(sf_reg_pos)
 n_mun_reg       <- dplyr::n_distinct(pcr_geo$geo_cve_mun)
 
-# Merged label data for all sampled localities
+# ── Merged label data for all sampled localities ──────────────────────────
+# Three label variants are pre-computed so downstream figures can choose
+# without further string manipulation:
+#
+#   label_full     → "NOM_LOC\n(n_pos/n_total)"   (locality name + fraction)
+#   label_fraction → "n_pos/n_total"              (fraction only — privacy)
+#   label_locality → "NOM_LOC"                    (locality name only)
+#
+# `label` is kept as an alias of label_full for backward compatibility.
 etiq_todos <- dplyr::bind_rows(
   sf_reg_pos %>%
     dplyr::mutate(
-      x      = sf::st_coordinates(geometry)[, 1],
-      y      = sf::st_coordinates(geometry)[, 2],
-      label  = paste0(NOM_LOC, "\n(", n_pcr_pos, "/", n_muestras, ")"),
-      status = "PCR+"
+      x              = sf::st_coordinates(geometry)[, 1],
+      y              = sf::st_coordinates(geometry)[, 2],
+      label_full     = paste0(NOM_LOC, "\n(", n_pcr_pos, "/", n_muestras, ")"),
+      label_fraction = paste0(n_pcr_pos, "/", n_muestras),
+      label_locality = NOM_LOC,
+      status         = "PCR+"
     ) %>%
     sf::st_drop_geometry(),
   sf_reg_neg %>%
     dplyr::mutate(
-      x      = sf::st_coordinates(geometry)[, 1],
-      y      = sf::st_coordinates(geometry)[, 2],
-      label  = paste0(NOM_LOC, "\n(0/", n_muestras, ")"),
-      status = "PCR\u2212"
+      x              = sf::st_coordinates(geometry)[, 1],
+      y              = sf::st_coordinates(geometry)[, 2],
+      label_full     = paste0(NOM_LOC, "\n(0/", n_muestras, ")"),
+      label_fraction = paste0("0/", n_muestras),
+      label_locality = NOM_LOC,
+      status         = "PCR\u2212"
     ) %>%
     sf::st_drop_geometry()
-)
+) %>%
+  dplyr::mutate(label = label_full)   # backward-compatible default
 
 # ═══════════════════════════════════════════════════════════════════════════
 # 7. REGIONAL BOUNDING BOX AND ZOOM
@@ -323,7 +336,7 @@ cat("  bbox, margen_lon/lat → Cunduacán bounding box + margins\n")
 cat("  tema_mapa           → shared ggplot theme\n")
 cat("  pcr_geo, pcr_sf_reg → regional PCR data with coordinates\n")
 cat("  sf_reg_neg/pos      → subsets by PCR result\n")
-cat("  etiq_reg            → labels for PCR+ localities\n")
+cat("  etiq_todos          → labels (label_full / label_fraction / label_locality)\n")
 cat("  bbox_reg, zoom_regional → regional spatial extent\n")
 cat("  cund_centroid       → Cunduacán centroid coordinates\n")
 cat(sprintf(

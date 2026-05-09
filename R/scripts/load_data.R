@@ -139,9 +139,6 @@ data_leishmania <- read_excel(
         c(0, "0", "negative", "Negative", "NEG", "neg", "no", "No") ~ 0L,
       TRUE ~ NA_integer_
     )
-
-    # Note: `anemia` is present in the raw dataset and needs no derivation.
-    # Obesity is absent from the dataset and is therefore not included.
   )
 
 # ── INEGI 2020 Census (ITER) – Tabasco (state code 27) ────────────────────────
