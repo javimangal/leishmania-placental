@@ -1,12 +1,76 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "Plantilla MK Lab"
+title: "Placentas from healthy women living in a cutaneous leishmaniasis endemic region in Mexico harbor Leishmania mexicana parasites: Potential implications for pregnancy and neonatal outcomes"
 authors:
-  - family-names: Mancilla Galindo
+  - family-names: Mancilla-Galindo
     given-names: Javier
     orcid: https://orcid.org/0000-0002-0718-467X
-version: 2.0.4
-date-released: 2024-06-30
-doi: pending
-license: Apache-2.0
-repository-code: "https://github.com/javimangal/mklab-plantilla"
+  - family-names: Galindo-Sevilla
+    given-names: Norma
+    orcid: https://orcid.org/0000-0002-6639-8475
+  - family-names: Fernández-Urrutia
+    given-names: Liliana Aline
+    orcid: https://orcid.org/0009-0001-9252-2636
+version: 1.0.0
+date-released: 2026-05-11
+doi: 10.64898/2026.05.11.26352970
+license: MIT
+repository-code: "https://github.com/javimangal/leishmania-placental"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Armijos
+      given-names: Rodrigo X.
+      orcid: https://orcid.org/0000-0002-6748-7832
+    - family-names: Berger
+      given-names: Brandon A.
+      orcid: https://orcid.org/0000-0002-5614-1369
+    - family-names: "González Ayala"
+      given-names: Alejandra
+    - family-names: Delgado-Hernandez
+      given-names: Miriam A.
+    - family-names: "Acosta-Patiño"
+      given-names: "José Luis"
+    - family-names: "Trinidad-Vázquez"
+      given-names: Esmelin
+    - family-names: Fernández-Urrutia
+      given-names: Liliana Aline
+      orcid: https://orcid.org/0009-0001-9252-2636
+    - family-names: Baz-Rojas
+      given-names: Elizabeth
+    - family-names: Mancilla-Galindo
+      given-names: Javier
+      orcid: https://orcid.org/0000-0002-0718-467X
+    - family-names: "Frías Selván"
+      given-names: Candelaria
+    - family-names: "Ortíz-Avalos"
+      given-names: Juanita
+    - family-names: "Avalos-Ortiz"
+      given-names: Eva Cristina
+    - family-names: Häberle
+      given-names: Frida
+      orcid: https://orcid.org/0000-0001-7962-3996
+    - family-names: Torres-Vasquez
+      given-names: Miriam
+    - family-names: Weigel
+      given-names: M. Margaret
+      orcid: https://orcid.org/0000-0001-8080-0603
+    - family-names: Bartlett
+      given-names: Allison H.
+      orcid: https://orcid.org/0000-0002-4275-5642
+    - family-names: Paredes
+      given-names: Yuriria
+    - family-names: "Avila-García"
+      given-names: Miroslava
+      orcid: https://orcid.org/0000-0001-8680-7777
+    - family-names: "Aguirre García"
+      given-names: Magdalena
+      orcid: https://orcid.org/0000-0001-8696-9995
+    - family-names: Galindo-Sevilla
+      given-names: Norma
+      orcid: https://orcid.org/0000-0002-6639-8475
+  title: "Placentas from healthy women living in a cutaneous leishmaniasis endemic region in Mexico harbor Leishmania mexicana parasites: Potential implications for pregnancy and neonatal outcomes"
+  journal: "medRxiv"
+  year: 2026
+  doi: 10.64898/2026.05.11.26352970
+  note: "Preprint"

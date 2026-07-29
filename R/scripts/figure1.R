@@ -32,7 +32,8 @@
 #              pcr_sf_reg, sf_reg_neg, sf_reg_pos, etiq_reg,
 #              zoom_regional, bbox_reg, margen_reg_lon/lat,
 #              cund_centroid, shp_municipios, shp_cunduacan
-#   Files    : usv250s7gw.shp, catp50s3gw.shp, red_vial.shp  in  data/raw/
+#   Files    : usv250s7gw.shp, red_vial.shp  in  data/raw/
+#              (water bodies are derived from usv250s7gw gaps — no water shapefile)
 #   Variables: inputfolder, output_figures, imgfolder  (from load_data.R)
 ###############################################################################
 
@@ -293,66 +294,57 @@ cat(sprintf("  USV: %d polygons, %d categories\n",
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 3. WATER BODIES
+# 3. WATER BODIES (derived from land-use gaps — no external dependency)
+# ─────────────────────────────────────────────────────────────────────────
+# No hydrography shapefile is loaded. The INEGI Serie VII land-use layer does
+# not tile the study area completely; the unmapped gaps correspond to inland
+# water bodies. We fill those gaps with the "Inland water body" colour that is
+# already part of the land-use legend, so water is shown without any additional
+# (CONABIO CC BY-NC) dependency.
 # ═══════════════════════════════════════════════════════════════════════════
 
-cat("\n── Loading water bodies (INEGI Serie III, 1:50,000) ───────────\n\n")
+cat("\n── Deriving water bodies from land-use gaps ───────────────────\n\n")
 
-agua_path <- file.path(inputfolder, "catp50s3gw.shp")
-if (!file.exists(agua_path)) {
-  agua_cands <- list.files(c(inputfolder, tempfolder),
-                           pattern = "catp50.*\\.shp$",
-                           recursive = TRUE, full.names = TRUE)
-  if (length(agua_cands) > 0) {
-    agua_path <- agua_cands[1]
-    cat(sprintf("  catp50s3gw.shp found at: %s\n", agua_path))
+sf::sf_use_s2(FALSE)
+
+panel_rect <- sf::st_as_sfc(sf::st_bbox(crop_bbox_reg,
+                                        crs = sf::st_crs(usv_regional)))
+land_union <- sf::st_union(sf::st_make_valid(usv_regional))
+agua_gaps  <- tryCatch(sf::st_difference(panel_rect, land_union),
+                       error = function(e) NULL)
+if (!is.null(agua_gaps)) agua_gaps <- agua_gaps[!sf::st_is_empty(agua_gaps)]
+
+if (!is.null(agua_gaps) && length(agua_gaps) > 0) {
+  agua_gaps <- sf::st_collection_extract(agua_gaps, "POLYGON")
+  agua_gaps <- sf::st_sf(uso_suelo = "Inland water body",
+                         geometry  = sf::st_geometry(agua_gaps))
+
+  # Ensure the water category is in the palette, factor levels, and legend
+  if (!("Inland water body" %in% cats_present)) {
+    cats_present    <- c(cats_present, "Inland water body")
+    usv_regional    <- dplyr::mutate(
+      usv_regional,
+      uso_suelo = factor(as.character(uso_suelo), levels = cats_present)
+    )
+    paleta_filtered <- paleta_uso_en[names(paleta_uso_en) %in% cats_present]
   }
-}
-
-tiene_agua              <- file.exists(agua_path)
-agua_lineas_regional    <- NULL
-agua_poligonos_regional <- NULL
-
-if (tiene_agua) {
-  agua_full <- sf::st_read(agua_path, quiet = TRUE)
-  if (!is.na(sf::st_crs(agua_full)$epsg) && sf::st_crs(agua_full)$epsg != 4326) {
-    agua_full <- sf::st_transform(agua_full, 4326)
-  } else if (is.na(sf::st_crs(agua_full))) {
-    sf::st_crs(agua_full) <- 4326
-  }
-  agua_full <- sf::st_make_valid(agua_full)
-  agua_reg  <- tryCatch(
-    sf::st_crop(agua_full, crop_bbox_reg),
-    error = function(e)
-      sf::st_intersection(
-        agua_full,
-        sf::st_as_sfc(sf::st_bbox(crop_bbox_reg, crs = sf::st_crs(agua_full)))
-      )
+  agua_gaps <- dplyr::mutate(
+    agua_gaps,
+    uso_suelo = factor(uso_suelo, levels = cats_present)
   )
-  if (!is.null(agua_reg) && nrow(agua_reg) > 0) {
-    tipos <- sf::st_geometry_type(agua_reg)
-    es_l  <- tipos %in% c("LINESTRING", "MULTILINESTRING")
-    es_p  <- tipos %in% c("POLYGON",    "MULTIPOLYGON")
-    if (any(es_l)) agua_lineas_regional    <- agua_reg[es_l, ]
-    if (any(es_p)) agua_poligonos_regional <- agua_reg[es_p, ]
-    cat(sprintf("  Water: %d lines, %d polygons\n", sum(es_l), sum(es_p)))
-  }
-  rm(agua_full); gc(verbose = FALSE)
+  cat(sprintf("  Water gaps filled: %d polygon(s)\n", nrow(agua_gaps)))
 } else {
-  cat("  catp50s3gw.shp not found.\n")
+  agua_gaps <- NULL
+  cat("  No unmapped gaps found — land use covers the full extent.\n")
 }
 
 sf::sf_use_s2(TRUE)
 
-capas_agua_reg <- list(
-  if (!is.null(agua_poligonos_regional) && nrow(agua_poligonos_regional) > 0)
-    ggplot2::geom_sf(data = agua_poligonos_regional,
-                     fill = "#B0D4F1", color = "#6A9FD9",
-                     linewidth = 0.2, alpha = 0.5),
-  if (!is.null(agua_lineas_regional) && nrow(agua_lineas_regional) > 0)
-    ggplot2::geom_sf(data = agua_lineas_regional,
-                     color = "#4A90D9", linewidth = 0.4, alpha = 0.7)
-)
+# Bottom layer for Panel B; shares the land-use fill scale/legend (NULL-safe)
+agua_fondo <- if (!is.null(agua_gaps) && nrow(agua_gaps) > 0)
+  ggplot2::geom_sf(data = agua_gaps,
+                   ggplot2::aes(fill = uso_suelo),
+                   color = NA, alpha = 0.65)
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -583,8 +575,6 @@ label_col <- switch(
 tema_b <- ggplot2::theme_minimal(base_size = 10) +
   ggplot2::theme(
     plot.background  = ggplot2::element_rect(fill = "white", color = NA),
-    plot.caption     = ggplot2::element_text(color = "grey50", size = 6.5,
-                                              lineheight = 1.2, hjust = 1),
     legend.position  = "right",
     legend.title     = ggplot2::element_text(size = 8, face = "bold"),
     legend.text      = ggplot2::element_text(size = 7),
@@ -605,9 +595,11 @@ escala_size_b <- ggplot2::scale_size_area(
 )
 
 colores_pcr <- c("PCR+" = "#e31a1c", "PCR\u2212" = "#00FFFF")
-
 p_b <- ggplot2::ggplot() +
-  # 1. Land use (first fill scale)
+  # 1. Water bodies: unmapped gaps in the land-use layer, filled with the
+  #    "Inland water body" colour (shares the land-use fill legend).
+  agua_fondo +
+  # 2. Land use (first fill scale)
   ggplot2::geom_sf(data = usv_regional,
                    ggplot2::aes(fill = uso_suelo),
                    color = NA, alpha = 0.65) +
@@ -616,8 +608,7 @@ p_b <- ggplot2::ggplot() +
   ggplot2::guides(fill = ggplot2::guide_legend(
     ncol = 1, order = 2, override.aes = list(alpha = 0.9))) +
   ggnewscale::new_scale_fill() +
-  # 2. Water bodies
-  capas_agua_reg +
+  # 3–4. Roads (rural roads below highways)
   # 3–4. Roads (rural roads below highways)
   ggnewscale::new_scale_color() +
   capas_roads_reg +
@@ -696,14 +687,7 @@ p_b <- ggplot2::ggplot() +
   escala_size_b +
   zoom_regional +
   ggplot2::labs(
-    x = NULL, y = NULL,
-    caption = paste0(
-      "Sources: Instituto Nacional de Estadística y Geografía (INEGI) Population Census, 2020 · ",
-      "Municipal Geostatistical Framework, 2020 ·\n",
-      "Land Use & Vegetation Series VII (1:250,000), 2018 · ",
-      "National Topographic Series III (1:50,000), 2022 · ",
-      "National Road Network, 2020"
-    )
+    x = NULL, y = NULL
   ) +
   tema_b
 

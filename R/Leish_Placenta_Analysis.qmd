@@ -58,19 +58,30 @@ Placental PCR was positive in `r n_pos` (`r pct_pos`%) participants and
 negative in `r n_neg`.
 Buccal swabs from the newborn were available for `r n_buccal` infants.
 
-::: landscape
-
 {{< pagebreak >}}
 
 # Table 1. Maternal and infant characteristics by *Leishmania* PCR group
 
 ```{r}
 #| label: table1
-#| results: asis
+#| output: asis
 
 source(here("R", "scripts", "table1.R"))
-table1_gt
+
+# For PDF: use markdown table (renders better); for HTML: use gt object
+if (knitr::is_html_output()) {
+  table1_gt
+} else {
+  cat(readLines(file.path(tabfolder, "Table1.md")), sep = "\n")
+}
 ```
+
+:::{.callout-note}
+**Generated outputs location:** Tables are exported to `results/output_tables/` in multiple formats:
+- **HTML table:** `Table1.html` (interactive)
+- **Markdown table:** `Table1.md` (for reference)
+- **CSV data:** `Table1.csv` (for external analysis)
+:::
 
 {{< pagebreak >}}
 
@@ -78,17 +89,30 @@ table1_gt
 
 ```{r}
 #| label: table2
-#| results: asis
+#| output: asis
 
 source(here("R", "scripts", "table2.R"))
-table2_gt
+
+# For PDF: use markdown table (renders better); for HTML: use gt object
+if (knitr::is_html_output()) {
+  table2_gt
+} else {
+  cat(readLines(file.path(tabfolder, "Table2.md")), sep = "\n")
+}
 ```
 
+:::{.callout-note}
+**Generated outputs location:** Tables are exported to `results/output_tables/` in multiple formats:
+- **HTML table:** `Table2.html` (interactive)
+- **Markdown table:** `Table2.md` (for reference)
+- **CSV data:** `Table2.csv` (for external analysis)
 :::
+
+{{< pagebreak >}}
 
 # Regression analyses
 
-## Association between PCR status and adverse perinatal outcomes
+## Association between PCR status and small-for-gestational age
 
 ```{r}
 #| label: prevalence-ratios
@@ -97,19 +121,6 @@ table2_gt
 # Modified Poisson regression (prevalence ratio with robust SE)
 # Recommended for binary outcomes in cross-sectional studies
 # (Zou 2004 Am J Epidemiol; Yorlets et al. 2018).
-
-fit_adv <- glm(
-  adverse_perinatal_outcome ~ pcr_bin,
-  data   = data_leishmania,
-  family = poisson(link = "log")
-)
-
-v_adv  <- vcovHC(fit_adv, type = "HC0")
-se_adv <- sqrt(diag(v_adv))
-
-pr_adv    <- exp(coef(fit_adv)["pcr_bin"])
-ci_adv    <- exp(coef(fit_adv)["pcr_bin"] + c(-1, 1) * qnorm(0.975) * se_adv["pcr_bin"])
-p_adv_rob <- coeftest(fit_adv, vcov = v_adv)["pcr_bin", "Pr(>|z|)"]
 
 fit_sga <- glm(
   sga ~ pcr_bin,
@@ -127,17 +138,6 @@ p_sga_rob <- coeftest(fit_sga, vcov = v_sga)["pcr_bin", "Pr(>|z|)"]
 # Bootstrapped BCa confidence intervals (10,000 resamples, seed 2025)
 set.seed(2025)
 
-boot_adv <- boot(
-  data      = data_leishmania,
-  statistic = function(data, idx) {
-    d   <- data[idx, ]
-    fit <- glm(adverse_perinatal_outcome ~ pcr_bin,
-               data = d, family = poisson(link = "log"))
-    unname(exp(coef(fit)["pcr_bin"]))
-  },
-  R = 10000
-)
-
 boot_sga <- boot(
   data      = data_leishmania,
   statistic = function(data, idx) {
@@ -148,19 +148,12 @@ boot_sga <- boot(
   R = 10000
 )
 
-bci_adv <- boot.ci(boot_adv, type = c("perc", "bca"))
 bci_sga <- boot.ci(boot_sga, type = c("perc", "bca"))
 
 fmt_p_val <- function(p) {
   if (p < 0.001) "<0.001" else sprintf("%.3f", p)
 }
 ```
-
-The prevalence ratio (PR) of **any adverse perinatal outcome** associated with
-placental PCR positivity was PR = `r round(pr_adv, 2)`
-(95% CI: `r round(ci_adv[1], 2)`–`r round(ci_adv[2], 2)`;
-bootstrap BCa 95% CI: `r round(bci_adv$bca[4], 2)`–`r round(bci_adv$bca[5], 2)`;
-p = `r fmt_p_val(p_adv_rob)`).
 
 The PR for **small-for-gestational age** was PR = `r round(pr_sga, 2)`
 (95% CI: `r round(ci_sga[1], 2)`–`r round(ci_sga[2], 2)`;
@@ -169,23 +162,14 @@ p = `r fmt_p_val(p_sga_rob)`).
 
 ```{r}
 #| label: pr-summary-table
-#| tbl-cap: "Prevalence ratios (modified Poisson regression with robust standard errors) for perinatal outcomes associated with positive placental *Leishmania* PCR."
+#| tbl-cap: "Prevalence ratio (modified Poisson regression with robust standard errors) for small-for-gestational age associated with positive placental *Leishmania* PCR."
 
 tibble(
-  Outcome = c(
-    "Any adverse perinatal outcome",
-    "Small-for-gestational age"
-  ),
-  PR = c(round(pr_adv, 2), round(pr_sga, 2)),
-  `95% CI (robust SE)` = c(
-    glue("{round(ci_adv[1], 2)}\u2013{round(ci_adv[2], 2)}"),
-    glue("{round(ci_sga[1], 2)}\u2013{round(ci_sga[2], 2)}")
-  ),
-  `95% BCa CI` = c(
-    glue("{round(bci_adv$bca[4], 2)}\u2013{round(bci_adv$bca[5], 2)}"),
-    glue("{round(bci_sga$bca[4], 2)}\u2013{round(bci_sga$bca[5], 2)}")
-  ),
-  `p-value` = c(fmt_p_val(p_adv_rob), fmt_p_val(p_sga_rob))
+  Outcome              = "Small-for-gestational age",
+  PR                   = round(pr_sga, 2),
+  `95% CI (robust SE)` = glue("{round(ci_sga[1], 2)}\u2013{round(ci_sga[2], 2)}"),
+  `95% BCa CI`         = glue("{round(bci_sga$bca[4], 2)}\u2013{round(bci_sga$bca[5], 2)}"),
+  `p-value`            = fmt_p_val(p_sga_rob)
 ) |>
   gt() |>
   tab_footnote(
@@ -204,15 +188,19 @@ Bootstrap 95% confidence intervals are unstable due to low sample size, and more
 ## Birthweight percentile (fractional logit regression)
 
 ```{r}
-#| label: figure5
-#| fig-cap: "**Figure 5. Birthweight percentile by placental PCR status.** Points show individual observations; shaded areas correspond to the density distribution. White diamonds and bars show fractional logit predicted means with 95% confidence intervals."
+#| label: figure4
+#| fig-cap: "**Figure 4. Birthweight percentile by placental PCR status.** Points show individual observations; shaded areas correspond to the density distribution. White diamonds and bars show fractional logit predicted means with 95% confidence intervals."
 #| fig-width: 7
 #| fig-height: 5.5
 #| dpi: 300
 
-source(here("R", "scripts", "figure5.R"))
-fig5
+source(here("R", "scripts", "figure4.R"))
+fig4
 ```
+
+:::{.callout-note}
+**Generated outputs location:** Figures are exported to `results/output_figures/` for use in manuscripts and presentations.
+:::
 
 Placental PCR positivity was associated with a non-significant reduction in
 birthweight percentile (Figure 6). Model-predicted mean birthweight percentiles

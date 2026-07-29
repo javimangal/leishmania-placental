@@ -51,11 +51,12 @@ docs/manuscript
 results/output_tables/*.csv
 results/output_tables/*.rds
 
-# Old scripts 
+# Old scripts / not for sharing
 R/Articulo_Placenta_18feb.qmd
 R/scripts/figure1_old.R
 R/scripts/table1_old.R
 R/scripts/table2_old.R
+R/scripts/prepare_shared_dataset.R
 
 # translation temp files
 po/*~

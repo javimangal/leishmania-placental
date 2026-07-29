@@ -11,11 +11,11 @@ attached base packages:
 other attached packages:
  [1] rnaturalearthdata_1.0.0 rnaturalearth_1.2.0     cowplot_1.2.0          
  [4] ggnewscale_0.5.2        scales_1.4.0            ggrepel_0.9.8          
- [7] stringdist_0.9.17       sf_1.1-0                report_0.6.3           
+ [7] stringdist_0.9.17       sf_1.1-1                report_0.6.4           
 [10] htmltools_0.5.9         patchwork_1.3.2         ggdist_3.3.3           
 [13] ggbeeswarm_0.7.3        boot_1.3-32             lmtest_0.9-40          
 [16] zoo_1.8-15              sandwich_3.1-1          glue_1.8.1             
-[19] gt_1.3.0                janitor_2.2.1           readxl_1.4.5           
+[19] gt_1.3.0                janitor_2.2.1           readxl_1.5.0           
 [22] lubridate_1.9.5         forcats_1.0.1           stringr_1.6.0          
 [25] dplyr_1.2.1             purrr_1.2.2             readr_2.2.0            
 [28] tidyr_1.3.2             tibble_3.3.1            ggplot2_4.0.3          

@@ -1,3 +1,6 @@
+
+[![Dataverse](https://img.shields.io/badge/Dataverse%20DOI-10.7910/DVN/AWNKPA-red)](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/AWNKPA) [![Preprint DOI](https://img.shields.io/badge/preprint_DOI-10.64898%2F2026.05.11.26352970-%23000080?label=medRxiv&link=https%3A%2F%2Fdoi.org%2F10.64898%2F2026.05.11.26352970)](https://doi.org/10.64898/2026.05.11.26352970)
+
 # Placentas from healthy women living in a cutaneous leishmaniasis endemic region in Mexico harbor *Leishmania mexicana* parasites: Potential implications for pregnancy and neonatal outcomes
 
 This repository contains the source code for the manuscript entitled *Placentas from healthy women living in a cutaneous leishmaniasis endemic region in Mexico harbor* Leishmania mexicana *parasites: Potential implications for pregnancy and neonatal outcomes*, as well as the associated R code and documentation for the statistical analyses and results. The objective of this study was to investigate the presence of *Leishmania* parasites in human placentas from women with no clinical signs of leishmaniasis living in a highly endemic zone of Tabasco, Mexico, and to explore potential associations with perinatal outcomes.
@@ -60,6 +63,20 @@ The project structure distinguishes three kinds of folders:
 ## AI Disclosure
 
 Parts of the code and documentation in this project were developed with the assistance of Claude (Anthropic), a large language model, which was used to support code writing, documentation drafting, and project organisation.
+
+## Citation
+
+If you use this repository, please cite the manuscript preprint as:
+
+Armijos RX, Berger BA, González Ayala A, et al. Placentas from healthy women living in a cutaneous leishmaniasis endemic region in Mexico harbor *Leishmania mexicana* parasites: Potential implications for pregnancy and neonatal outcomes. *medRxiv*. 2026. doi: 10.64898/2026.05.11.26352970
+
+For the GitHub repository itself, please credit: Mancilla-Galindo J, Galindo-Sevilla N, Fernández-Urrutia LA. <https://github.com/javimangal/leishmania-placental>
+
+### Data Availability
+
+The dataset supporting this study is publicly available at Harvard Dataverse:
+
+Galindo-Sevilla N, Fernández Urrutia LA, Mancilla Galindo J, Armijos R, Weigel MM. Replication Data for: Placentas from healthy women living in a cutaneous leishmaniasis endemic region in Mexico harbor *Leishmania mexicana* parasites: Potential implications for pregnancy and neonatal outcomes. Harvard Dataverse; 2026. <https://doi.org/10.7910/DVN/AWNKPA>
 
 ## License
 

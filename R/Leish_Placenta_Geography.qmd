@@ -129,8 +129,8 @@ Figure 1 is a composite figure consisting of:
 - **Panel A**: Location map of Mexico, with Tabasco state and Cunduacán
   municipality highlighted.
 - **Panel B**: Regional view of Cunduacán and neighbouring municipalities
-  showing land use and vegetation (INEGI Serie VII, 1:250,000), water bodies
-  (INEGI Continuo Nacional Topográfico Serie III, 1:50,000), and sampled
+  showing land use and vegetation (INEGI Serie VII, 1:250,000), inland water
+  bodies (derived as the unmapped areas of the same land use layer), and sampled
   localities by *Leishmania* PCR result. Circle size is proportional to the
   number of women aged 15–49 years in each locality (INEGI 2020 Census).
 

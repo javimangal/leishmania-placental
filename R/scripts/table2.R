@@ -42,6 +42,12 @@ fmt_n_pct <- function(x) {
   sprintf("%d (%.1f)", n, 100 * n / N)
 }
 
+fmt_n_pct_with_denom <- function(x) {
+  n <- sum(x == 1L, na.rm = TRUE)
+  N <- sum(!is.na(x))
+  sprintf("%d/%d (%.1f)", n, N, 100 * n / N)
+}
+
 fmt_p <- function(p, label = "") {
   if (is.na(p)) return("---")
   p_str <- if (p < 0.001) "<0.001" else sprintf("%.2f", p)
@@ -128,10 +134,10 @@ table2_df <- tribble(
     fmt_median_iqr(pos$weight_percentile),
     p_wtp, SUP_A, "weight_pct",
 
-  "Birthweight classification", "  Small-for-gestational age (< 10th percentile), n (%)",
-    fmt_n_pct(all$sga),
-    fmt_n_pct(neg$sga),
-    fmt_n_pct(pos$sga),
+  "Birthweight classification", "  Small-for-gestational age (< 10th percentile), n/N (%)",
+    fmt_n_pct_with_denom(all$sga),
+    fmt_n_pct_with_denom(neg$sga),
+    fmt_n_pct_with_denom(pos$sga),
     p_sga, SUP_B, "sga",
 
   # Apgar score

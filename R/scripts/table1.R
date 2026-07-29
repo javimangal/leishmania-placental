@@ -44,6 +44,12 @@ fmt_n_pct <- function(x) {
   sprintf("%d (%.1f)", n, 100 * n / N)
 }
 
+fmt_n_pct_with_denom <- function(x) {
+  n <- sum(x == 1L, na.rm = TRUE)
+  N <- sum(!is.na(x))
+  sprintf("%d/%d (%.1f)", n, N, 100 * n / N)
+}
+
 fmt_p <- function(p, label = "") {
   if (is.na(p)) return("")
   p_str <- if (p < 0.001) "<0.001" else sprintf("%.2f", p)
@@ -143,10 +149,10 @@ table1_df <- tribble(
     fmt_n_pct(pos$multipara),
     NA_real_, "",
 
-  "Reproductive history", "  Prior miscarriage (multiparas), n (%)",
-    fmt_n_pct(as.integer(multi$prior_miscarriage     == 1L)),
-    fmt_n_pct(as.integer(multi_neg$prior_miscarriage == 1L)),
-    fmt_n_pct(as.integer(multi_pos$prior_miscarriage == 1L)),
+  "Reproductive history", "  Prior miscarriage (multiparas), n/N (%)",
+    fmt_n_pct_with_denom(as.integer(multi$prior_miscarriage     == 1L)),
+    fmt_n_pct_with_denom(as.integer(multi_neg$prior_miscarriage == 1L)),
+    fmt_n_pct_with_denom(as.integer(multi_pos$prior_miscarriage == 1L)),
     p_miscarriage, SUP_D,
 
   "Reproductive history", "  Prior stillbirth (multiparas), n (%)",
@@ -155,10 +161,10 @@ table1_df <- tribble(
     fmt_n_pct(as.integer(multi_pos$prior_stillbirth == 1L)),
     p_stillbirth, SUP_D,
 
-  "Reproductive history", "  Prior caesarean section (multiparas), n (%)",
-    fmt_n_pct(as.integer(multi$prior_c_section     == 1L)),
-    fmt_n_pct(as.integer(multi_neg$prior_c_section == 1L)),
-    fmt_n_pct(as.integer(multi_pos$prior_c_section == 1L)),
+  "Reproductive history", "  Prior caesarean section (multiparas), n/N (%)",
+    fmt_n_pct_with_denom(as.integer(multi$prior_c_section     == 1L)),
+    fmt_n_pct_with_denom(as.integer(multi_neg$prior_c_section == 1L)),
+    fmt_n_pct_with_denom(as.integer(multi_pos$prior_c_section == 1L)),
     p_csection, SUP_D,
 
   # Clinical & laboratory
@@ -182,10 +188,10 @@ table1_df <- tribble(
     p_hemoglobin, SUP_A,
 
   "Maternal clinical & laboratory findings",
-    paste0("  Anaemia (Hb\u00a0<\u00a011.0\u00a0g/dL), n (%) (n\u00a0=\u00a0", n_hb, ")"),
-    fmt_n_pct(hb_all$anemia),
-    fmt_n_pct(hb_neg$anemia),
-    fmt_n_pct(hb_pos$anemia),
+    paste0("  Anaemia (Hb\u00a0<\u00a011.0\u00a0g/dL), n/N (%)"),
+    fmt_n_pct_with_denom(hb_all$anemia),
+    fmt_n_pct_with_denom(hb_neg$anemia),
+    fmt_n_pct_with_denom(hb_pos$anemia),
     p_anemia, SUP_D,
 
   # Infant sex
