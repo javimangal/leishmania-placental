@@ -1,5 +1,5 @@
 
-[![Dataverse](https://img.shields.io/badge/Dataverse%20DOI-10.7910/DVN/AWNKPA-red)](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/AWNKPA) [![Preprint DOI](https://img.shields.io/badge/preprint_DOI-10.64898%2F2026.05.11.26352970-%23000080?label=medRxiv&link=https%3A%2F%2Fdoi.org%2F10.64898%2F2026.05.11.26352970)](https://doi.org/10.64898/2026.05.11.26352970)
+[![Article DOI](https://img.shields.io/badge/DOI-10.1371%2Fjournal.pntd.0014367-%23006B3C?label=PLOS%20NTD&link=https%3A%2F%2Fdoi.org%2F10.1371%2Fjournal.pntd.0014367)](https://doi.org/10.1371/journal.pntd.0014367) [![Dataverse](https://img.shields.io/badge/Dataverse%20DOI-10.7910/DVN/AWNKPA-red)](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/AWNKPA) [![Preprint DOI](https://img.shields.io/badge/preprint_DOI-10.64898%2F2026.05.11.26352970-%23000080?label=medRxiv&link=https%3A%2F%2Fdoi.org%2F10.64898%2F2026.05.11.26352970)](https://doi.org/10.64898/2026.05.11.26352970)
 
 # Placentas from healthy women living in a cutaneous leishmaniasis endemic region in Mexico harbor *Leishmania mexicana* parasites: Potential implications for pregnancy and neonatal outcomes
 
@@ -66,9 +66,9 @@ Parts of the code and documentation in this project were developed with the assi
 
 ## Citation
 
-If you use this repository, please cite the manuscript preprint as:
+If you use this repository, please cite the published manuscript as:
 
-Armijos RX, Berger BA, González Ayala A, et al. Placentas from healthy women living in a cutaneous leishmaniasis endemic region in Mexico harbor *Leishmania mexicana* parasites: Potential implications for pregnancy and neonatal outcomes. *medRxiv*. 2026. doi: 10.64898/2026.05.11.26352970
+Armijos RX, Berger BA, González Ayala A, et al. Placentas from healthy women living in a cutaneous leishmaniasis endemic region in Mexico harbor *Leishmania mexicana* parasites: Potential implications for pregnancy and neonatal outcomes. *PLoS Neglected Tropical Diseases*. 2026;20(9):e0014367. doi: [10.1371/journal.pntd.0014367](https://doi.org/10.1371/journal.pntd.0014367)
 
 For the GitHub repository itself, please credit: Mancilla-Galindo J, Galindo-Sevilla N, Fernández-Urrutia LA. <https://github.com/javimangal/leishmania-placental>
 

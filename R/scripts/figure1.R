@@ -97,13 +97,13 @@ mun_labels_a3 <- shp_study_mun |>
   sf::st_drop_geometry()
 
 # ─── Shared location theme: no border, no background, title inside ────────
-tema_loc <- ggplot2::theme_void(base_size = 9) +
+tema_loc <- ggplot2::theme_void(base_size = 18) +
   ggplot2::theme(
     plot.background  = ggplot2::element_blank(),
     panel.background = ggplot2::element_rect(fill = "white", color = NA),
     plot.margin      = ggplot2::margin(2, 2, 2, 2),
     plot.title       = ggplot2::element_text(
-      size = 8, face = "bold", hjust = 0.02, vjust = 0,
+      size = 18, face = "bold", hjust = 0.02, vjust = 0,
       margin = ggplot2::margin(t = 3, l = 3)
     )
   )
@@ -163,14 +163,14 @@ p_a3 <- ggplot2::ggplot() +
   ggplot2::geom_text(
     data = mun_labels_a3,
     ggplot2::aes(x = cx, y = cy, label = label),
-    size = 2.0, fontface = "bold", color = "white", lineheight = 0.85
+    size = 2, fontface = "bold", color = "grey20", lineheight = 0.85
   ) +
   ggplot2::coord_sf(
     xlim = c(bbox_a3["xmin"] - dx_a3, bbox_a3["xmax"] + dx_a3),
     ylim = c(bbox_a3["ymin"] - dy_a3, bbox_a3["ymax"] + dy_a3),
     default_crs = sf::st_crs(4326), expand = FALSE
   ) +
-  ggplot2::labs(title = "Municipalities") +
+  ggplot2::labs(title = "Municipalities (3)") +
   tema_loc
 
 cat("  ✓ A1, A2, A3 built\n")
@@ -300,7 +300,8 @@ cat(sprintf("  USV: %d polygons, %d categories\n",
 # not tile the study area completely; the unmapped gaps correspond to inland
 # water bodies. We fill those gaps with the "Inland water body" colour that is
 # already part of the land-use legend, so water is shown without any additional
-# (CONABIO CC BY-NC) dependency.
+# (CONABIO CC BY-NC) dependency. Modification in request to PLoS NTD editorial
+# request.
 # ═══════════════════════════════════════════════════════════════════════════
 
 cat("\n── Deriving water bodies from land-use gaps ───────────────────\n\n")
@@ -572,16 +573,16 @@ label_col <- switch(
        "'. Use 'full', 'fraction', or 'locality'.")
 )
 
-tema_b <- ggplot2::theme_minimal(base_size = 10) +
+tema_b <- ggplot2::theme_minimal(base_size = 11) +
   ggplot2::theme(
     plot.background  = ggplot2::element_rect(fill = "white", color = NA),
     legend.position  = "right",
-    legend.title     = ggplot2::element_text(size = 8, face = "bold"),
-    legend.text      = ggplot2::element_text(size = 7),
-    legend.key.size  = ggplot2::unit(0.4, "cm"),
+    legend.title     = ggplot2::element_text(size = 12, face = "bold"),
+    legend.text      = ggplot2::element_text(size = 10),
+    legend.key.size  = ggplot2::unit(0.5, "cm"),
     panel.grid.major = ggplot2::element_line(color = "grey90", linewidth = 0.2),
     panel.grid.minor = ggplot2::element_blank(),
-    axis.text        = ggplot2::element_text(size = 7, color = "grey50"),
+    axis.text        = ggplot2::element_text(size = 10, color = "grey50"),
     plot.margin      = ggplot2::margin(4, 4, 4, 4)
   )
 
@@ -653,7 +654,7 @@ p_b <- ggplot2::ggplot() +
         ggplot2::aes(x = x, y = y,
                      label = .data[[label_col]],
                      color = status),
-        size = 2.5, fontface = "bold",
+        size = 2.8, fontface = "bold",
         segment.color      = "grey40",
         segment.size       = 0.3,
         segment.curvature  = -0.1,
@@ -677,13 +678,13 @@ p_b <- ggplot2::ggplot() +
   ggplot2::annotate("text",
                     x = cund_centroid[1, 1], y = cund_centroid[1, 2] - 0.01,
                     label = "Cunduacán",
-                    size = 3.8, color = "grey15", fontface = "bold") +
+                    size = 6.5, color = "grey15", fontface = "bold") +
   ggplot2::annotate("text", x = -93.50, y = 18.08,
                     label = "Cárdenas",
-                    size = 3.8, color = "grey35", fontface = "bold.italic") +
-  ggplot2::annotate("text", x = -93.17, y = 18.175,
+                    size = 6.5, color = "grey35", fontface = "bold.italic") +
+  ggplot2::annotate("text", x = -93.13, y = 18.163,
                     label = "Jalpa de Méndez",
-                    size = 3.8, color = "grey35", fontface = "bold.italic") +
+                    size = 5, color = "grey35", fontface = "bold.italic") +
   escala_size_b +
   zoom_regional +
   ggplot2::labs(
@@ -712,7 +713,7 @@ fig1_composite <- cowplot::plot_grid(
   ncol        = 1,
   rel_heights = c(1, 2.6),
   labels      = c("A", "B"),
-  label_size  = 13,
+  label_size  = 24,
   label_fontface = "bold",
   label_x     = c(0, 0),
   label_y     = c(1.01, 1.01)
@@ -725,23 +726,14 @@ cat("  ✓ Composite figure assembled\n")
 # 7. SAVE
 # ─────────────────────────────────────────────────────────────────────────
 # PNG  → output_figures/ (results) AND imgfolder (docs/manuscript/images)
-# TIFF → imgfolder only  (submission-ready, not cluttering results/)
-# EPS  → imgfolder only  (submission-ready, not cluttering results/)
+# TIFF → imgfolder only  (submission-ready)
+# EPS  → imgfolder only  (submission-ready)
 # ═══════════════════════════════════════════════════════════════════════════
 
 cat("── Saving outputs ──────────────────────────────────────────────\n")
 
 dir.create(imgfolder, showWarnings = FALSE, recursive = TRUE)
 
-# Shared dimensions — the figure is designed at this canvas size.
-# All three formats use the same width/height so that text, point sizes,
-# and line weights remain identical across PNG, TIFF and EPS.
-#
-# PLOS NTD resolution check:
-#   14 inches × 300 DPI = 4200 px wide.
-#   At PLOS double-column print width (7.5"):  4200 / 7.5 = 560 DPI  ✓
-#   At PLOS single-column print width (3.54"): 4200 / 3.54 = 1186 DPI ✓
-#   Both are within or above the required 300–600 DPI range after scaling.
 fig_width  <- 14
 fig_height <- 10
 fig_dpi    <- 300
@@ -764,7 +756,6 @@ cat(sprintf("  ✓ PNG saved: %s\n", file.path(imgfolder, "Figure_1.png")))
 
 # ── TIFF: imgfolder only (PLOS NTD submission) ────────────────────────────
 # Same canvas as PNG; LZW compression (lossless).
-# No visual difference from the PNG — fonts, dots, and lines are identical.
 
 ggplot2::ggsave(
   filename    = file.path(imgfolder, "Figure_1.tif"),
